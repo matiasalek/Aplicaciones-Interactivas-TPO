@@ -25,6 +25,17 @@ const updateInquiryStatusSchema = z
   })
   .strict();
 
+const updateInquiryFeedbackSchema = z
+  .object({
+    feedback: z
+      .string({ error: "feedback must be a string" })
+      .trim()
+      .max(2000, "feedback must contain at most 2000 characters")
+      .nullable()
+      .transform((value) => value || null),
+  })
+  .strict();
+
 const listInquiriesQuerySchema = z
   .object({
     status: z.enum(["pending", "read", "answered"]).optional(),
@@ -37,5 +48,6 @@ module.exports = {
   createInquirySchema,
   inquiryIdSchema,
   listInquiriesQuerySchema,
+  updateInquiryFeedbackSchema,
   updateInquiryStatusSchema,
 };

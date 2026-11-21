@@ -12,7 +12,10 @@ const {
   forgotPasswordSchema,
   resetPasswordSchema,
 } = require("../src/validators/auth.schemas");
-const { createInquirySchema } = require("../src/validators/inquiry.schemas");
+const {
+  createInquirySchema,
+  updateInquiryFeedbackSchema,
+} = require("../src/validators/inquiry.schemas");
 const { storeSchema } = require("../src/validators/store.schemas");
 
 const product = {
@@ -28,7 +31,6 @@ const account = {
   email: "ana@example.com",
   phone: "+54 (11) 4444-5555",
   password: "Segura123!",
-  inviteCode: "admin-invite-for-schema-tests",
 };
 const inquiry = {
   name: "Ana",
@@ -251,6 +253,31 @@ test("contraseñas nuevas no se truncan al superar 72 bytes UTF-8", () => {
     loginSchema.safeParse({ email: account.email, password: "é".repeat(40) })
       .success,
     true,
+  );
+});
+
+test("el feedback de una consulta se recorta y admite vaciarse", () => {
+  assert.equal(
+    updateInquiryFeedbackSchema.parse({ feedback: "  Quiere comprar  " })
+      .feedback,
+    "Quiere comprar",
+  );
+  assert.equal(
+    updateInquiryFeedbackSchema.parse({ feedback: "   " }).feedback,
+    null,
+  );
+  assert.equal(
+    updateInquiryFeedbackSchema.parse({ feedback: null }).feedback,
+    null,
+  );
+  assert.equal(
+    updateInquiryFeedbackSchema.safeParse({ feedback: "a".repeat(2001) })
+      .success,
+    false,
+  );
+  assert.equal(
+    updateInquiryFeedbackSchema.safeParse({ feedback: 123 }).success,
+    false,
   );
 });
 

@@ -12,6 +12,7 @@ const {
   createInquirySchema,
   inquiryIdSchema,
   listInquiriesQuerySchema,
+  updateInquiryFeedbackSchema,
   updateInquiryStatusSchema,
 } = require("../validators/inquiry.schemas");
 
@@ -42,6 +43,11 @@ function createInquiriesRouter({ database, authenticate }) {
     "/:id/status",
     validate({ params: inquiryIdSchema, body: updateInquiryStatusSchema }),
     controller.updateStatus,
+  );
+  router.patch(
+    "/:id/feedback",
+    validate({ params: inquiryIdSchema, body: updateInquiryFeedbackSchema }),
+    controller.updateFeedback,
   );
   router.delete(
     "/:id",

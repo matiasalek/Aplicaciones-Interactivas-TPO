@@ -27,6 +27,14 @@ function createInquiriesController(service) {
       return response.status(200).json({ data: inquiry });
     },
 
+    async updateFeedback(request, response) {
+      const inquiry = await service.updateFeedback(
+        request.validated.params.id,
+        request.validated.body.feedback,
+      );
+      return response.status(200).json({ data: inquiry });
+    },
+
     async remove(request, response) {
       await service.remove(request.validated.params.id);
       return response.status(204).send();

@@ -6,6 +6,7 @@ const INQUIRY_COLUMNS = `
   subject,
   message,
   status,
+  feedback,
   created_at AS "createdAt",
   updated_at AS "updatedAt"
 `;
@@ -76,6 +77,19 @@ function createInquiriesRepository(database) {
           RETURNING ${INQUIRY_COLUMNS}
         `,
         [id, status],
+      );
+      return result.rows[0] || null;
+    },
+
+    async updateFeedback(id, feedback) {
+      const result = await database.query(
+        `
+          UPDATE inquiries
+          SET feedback = $2
+          WHERE id = $1
+          RETURNING ${INQUIRY_COLUMNS}
+        `,
+        [id, feedback],
       );
       return result.rows[0] || null;
     },

@@ -88,6 +88,7 @@ erDiagram
     varchar subject
     text message
     varchar status
+    text feedback
   }
 ```
 
@@ -117,6 +118,7 @@ Las escrituras de promociones vinculadas y los cambios de precio habitual bloque
 - `products.is_featured` es obligatorio y vale `false` por defecto; es independiente de `is_active`. Las rutas públicas exigen siempre que el producto esté activo. Un índice parcial facilita el listado de destacados activos por fecha e identificador.
 - La disponibilidad se limita a `in_stock`, `out_of_stock` o `preorder`.
 - El estado de una consulta se limita a `pending`, `read` o `answered`.
+- El feedback de una consulta es opcional, no puede quedar vacío y admite hasta 2000 caracteres.
 - Las contraseñas nunca se guardan en texto plano.
 - Los tokens de recuperación se guardan mediante un resumen criptográfico SHA-256.
 - Cerrar sesión o restablecer la contraseña revoca las sesiones correspondientes.
@@ -133,6 +135,8 @@ Las migraciones se ejecutan en orden y se registran en `schema_migrations`:
 6. `006_add_featured_products.sql`
 7. `007_create_product_images.sql`
 8. `008_create_announcements.sql`
+9. `009_add_catalog_photos.sql`
+10. `010_add_inquiry_feedback.sql`
 9. `009_add_catalog_photos.sql`
 
 El ejecutor usa un bloqueo asesor de PostgreSQL para evitar ejecuciones concurrentes.

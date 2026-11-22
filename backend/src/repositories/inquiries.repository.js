@@ -6,10 +6,11 @@ const INQUIRY_COLUMNS = `
   subject,
   message,
   status,
-  feedback,
   created_at AS "createdAt",
   updated_at AS "updatedAt"
 `;
+
+const ADMIN_INQUIRY_COLUMNS = `${INQUIRY_COLUMNS}, feedback`;
 
 function createInquiriesRepository(database) {
   return {
@@ -45,7 +46,7 @@ function createInquiriesRepository(database) {
       parameters.push(limit, (page - 1) * limit);
       const result = await database.query(
         `
-          SELECT ${INQUIRY_COLUMNS}, count(*) OVER()::integer AS "totalCount"
+          SELECT ${ADMIN_INQUIRY_COLUMNS}, count(*) OVER()::integer AS "totalCount"
           FROM inquiries
           ${where}
           ORDER BY created_at DESC, id DESC
@@ -62,7 +63,7 @@ function createInquiriesRepository(database) {
 
     async findById(id) {
       const result = await database.query(
-        `SELECT ${INQUIRY_COLUMNS} FROM inquiries WHERE id = $1`,
+        `SELECT ${ADMIN_INQUIRY_COLUMNS} FROM inquiries WHERE id = $1`,
         [id],
       );
       return result.rows[0] || null;
@@ -74,7 +75,7 @@ function createInquiriesRepository(database) {
           UPDATE inquiries
           SET status = $2
           WHERE id = $1
-          RETURNING ${INQUIRY_COLUMNS}
+          RETURNING ${ADMIN_INQUIRY_COLUMNS}
         `,
         [id, status],
       );
@@ -87,7 +88,7 @@ function createInquiriesRepository(database) {
           UPDATE inquiries
           SET feedback = $2
           WHERE id = $1
-          RETURNING ${INQUIRY_COLUMNS}
+          RETURNING ${ADMIN_INQUIRY_COLUMNS}
         `,
         [id, feedback],
       );

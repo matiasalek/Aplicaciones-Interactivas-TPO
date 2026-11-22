@@ -25,6 +25,14 @@ function createInquiriesService(repository) {
       return inquiry;
     },
 
+    async updateFeedback(id, feedback) {
+      const inquiry = await repository.updateFeedback(id, feedback);
+      if (!inquiry) {
+        throw inquiryNotFound();
+      }
+      return inquiry;
+    },
+
     async remove(id) {
       if (!(await repository.remove(id))) {
         throw inquiryNotFound();

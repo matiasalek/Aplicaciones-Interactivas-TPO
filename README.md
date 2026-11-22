@@ -112,10 +112,13 @@ Detener el servicio no elimina la base ni sus datos. Docker no es necesario para
 | `DATABASE_POOL_MAX` | Máximo de conexiones | `10` |
 | `JWT_SECRET` | Firma de tokens; mínimo 32 caracteres | Cambiar antes de producción |
 | `JWT_EXPIRES_SECONDS` | Duración de sesión | `28800` |
+| `ADMIN_INVITE_CODE` | Código privado para registrar administradores | Vacío, registro deshabilitado |
 | `PASSWORD_RESET_EXPIRES_MINUTES` | Duración del token de recuperación | `30` |
 | `BCRYPT_ROUNDS` | Costo del resumen criptográfico de contraseña | `10` |
 
 En producción, `JWT_SECRET` es obligatorio. El archivo `.env` está excluido de Git.
+
+Para habilitar el registro, configurá `ADMIN_INVITE_CODE` en `backend/.env` y reiniciá la API. Podés generar un código aleatorio con `node -e "console.log(require('node:crypto').randomBytes(16).toString('base64url'))"`. Las cuentas existentes pueden iniciar sesión aunque el registro esté deshabilitado.
 
 ### CORS y proxy local
 
@@ -148,7 +151,7 @@ Authorization: Bearer <token>
 
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
-| `POST` | `/api/v1/auth/register` | Público | Registra un administrador e inicia sesión. |
+| `POST` | `/api/v1/auth/register` | Con código de invitación | Recibe `inviteCode` junto con los datos de registro e inicia sesión. |
 | `POST` | `/api/v1/auth/login` | Público | Inicia sesión. |
 | `POST` | `/api/v1/auth/logout` | Administrador | Revoca la sesión actual. |
 | `POST` | `/api/v1/auth/forgot-password` | Público | Genera un token de recuperación. |
@@ -288,7 +291,9 @@ Aplicá `npm run db:migrate` para incorporar la migración `008_create_announcem
 | `PATCH` | `/api/v1/inquiries/:id/feedback` | Administrador | Guarda o borra el feedback de seguimiento. |
 | `DELETE` | `/api/v1/inquiries/:id` | Administrador | Elimina una consulta. |
 
-El listado acepta `status`, `page` y `limit`. Los estados son `pending`, `read` y `answered`. El feedback es un texto opcional de hasta 2000 caracteres para registrar la respuesta del usuario (por ejemplo, si quiere avanzar, no quiere o no respondió).
+El listado acepta `status`, `page` y `limit`. Los estados son `pending`, `read` y `answered`. El feedback es un comentario interno de hasta 2000 caracteres que los administradores pueden consultar, editar o borrar. La API recorta los espacios exteriores y guarda `null` cuando recibe `{"feedback": null}` o un texto vacío.
+
+En una instalación existente, ejecutá `npm run db:migrate` antes de iniciar la API actualizada para incorporar la migración `010_add_inquiry_feedback.sql`.
 
 ## Validaciones
 
@@ -296,7 +301,7 @@ El contrato detallado está en [backend/docs/VALIDACIONES.md](backend/docs/VALID
 
 Imágenes y redes requieren URLs completas HTTP/HTTPS de hasta 2000 caracteres. Los correos se validan después de quitar espacios exteriores y se normalizan a minúsculas. Los teléfonos requieren al menos cinco dígitos, hasta 50 caracteres y permiten separadores habituales y `+` al inicio, sin imponer un país.
 
-Registro y restablecimiento rechazan contraseñas que excedan 72 bytes UTF-8 además del rango de 8 a 72 caracteres, evitando truncamiento. La validación del inicio de sesión conserva la compatibilidad con credenciales existentes. No se agregan dependencias ni migraciones por estas correcciones.
+Registro y restablecimiento rechazan contraseñas que excedan 72 bytes UTF-8 además del rango de 8 a 72 caracteres, evitando truncamiento. La validación del inicio de sesión conserva la compatibilidad con credenciales existentes.
 
 ## Base de datos
 

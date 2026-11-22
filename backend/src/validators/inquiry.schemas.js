@@ -30,7 +30,14 @@ const updateInquiryFeedbackSchema = z
     feedback: z
       .string({ error: "feedback must be a string" })
       .trim()
-      .max(2000, "feedback must contain at most 2000 characters")
+      .refine(
+        (value) => value.isWellFormed() && !value.includes("\0"),
+        "feedback contains invalid characters",
+      )
+      .refine(
+        (value) => [...value].length <= 2000,
+        "feedback must contain at most 2000 characters",
+      )
       .nullable()
       .transform((value) => value || null),
   })

@@ -3,6 +3,7 @@ const { once } = require("node:events");
 const { after, before, describe, it } = require("node:test");
 
 const { createApp } = require("../src/app");
+const { authConfig, inviteCode } = require("./fixtures/auth");
 const { createPool } = require("../src/db/database");
 const { migrate } = require("../src/db/migrate");
 
@@ -34,7 +35,7 @@ describe(
         checkConnection: () => pool.query("SELECT 1"),
         query: (text, values) => pool.query(text, values),
       };
-      server = createApp({ database }).listen(0, "127.0.0.1");
+      server = createApp({ database, authConfig }).listen(0, "127.0.0.1");
       await once(server, "listening");
       const address = server.address();
       baseUrl = `http://127.0.0.1:${address.port}`;
@@ -46,10 +47,12 @@ describe(
           firstName: "Store",
           lastName: "Admin",
           email: "store@example.com",
+          inviteCode,
           phone: "+54 11 5555 1111",
           password: "StrongPass123!",
         }),
       });
+      assert.equal(response.status, 201);
       token = (await response.json()).data.token;
     });
 
@@ -130,6 +133,7 @@ describe(
       assert.equal(createResponse.status, 201);
       const created = (await createResponse.json()).data;
       assert.equal(created.status, "pending");
+      assert.equal(Object.hasOwn(created, "feedback"), false);
 
       const unauthorizedList = await fetch(`${baseUrl}/api/v1/inquiries`);
       assert.equal(unauthorizedList.status, 401);
@@ -163,51 +167,51 @@ describe(
       assert.equal(statusResponse.status, 200);
       assert.equal((await statusResponse.json()).data.status, "answered");
 
-      const feedbackResponse = await fetch(
-        `${baseUrl}/api/v1/inquiries/${created.id}/feedback`,
-        {
+      const feedbackUrl = `${baseUrl}/api/v1/inquiries/${created.id}/feedback`;
+      const feedbackHeaders = {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+      };
+      const updateFeedback = (feedback) =>
+        fetch(feedbackUrl, {
           method: "PATCH",
-          headers: {
-            authorization: `Bearer ${token}`,
-            "content-type": "application/json",
-          },
-          body: JSON.stringify({
-            feedback: "Respondió que quiere comprar la GPU.",
-          }),
-        },
-      );
-      assert.equal(feedbackResponse.status, 200);
-      assert.equal(
-        (await feedbackResponse.json()).data.feedback,
-        "Respondió que quiere comprar la GPU.",
-      );
+          headers: feedbackHeaders,
+          body: JSON.stringify({ feedback }),
+        });
 
-      const clearFeedbackResponse = await fetch(
-        `${baseUrl}/api/v1/inquiries/${created.id}/feedback`,
-        {
-          method: "PATCH",
-          headers: {
-            authorization: `Bearer ${token}`,
-            "content-type": "application/json",
-          },
-          body: JSON.stringify({ feedback: "   " }),
-        },
-      );
+      const unauthorizedFeedbackResponse = await fetch(feedbackUrl, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ feedback: "Comentario interno" }),
+      });
+      assert.equal(unauthorizedFeedbackResponse.status, 401);
+
+      const feedback = "Respondió que quiere comprar la GPU.";
+      const feedbackResponse = await updateFeedback(`  ${feedback}  `);
+      assert.equal(feedbackResponse.status, 200);
+      const updated = (await feedbackResponse.json()).data;
+      assert.equal(updated.feedback, feedback);
+      assert.equal(updated.status, "answered");
+
+      const updatedList = await fetch(`${baseUrl}/api/v1/inquiries`, {
+        headers: feedbackHeaders,
+      });
+      assert.equal(updatedList.status, 200);
+      assert.equal((await updatedList.json()).data[0].feedback, feedback);
+
+      const invalidFeedbackResponse = await updateFeedback("a".repeat(2001));
+      assert.equal(invalidFeedbackResponse.status, 400);
+
+      const clearFeedbackResponse = await updateFeedback(null);
       assert.equal(clearFeedbackResponse.status, 200);
       assert.equal((await clearFeedbackResponse.json()).data.feedback, null);
 
-      const invalidFeedbackResponse = await fetch(
-        `${baseUrl}/api/v1/inquiries/${created.id}/feedback`,
-        {
-          method: "PATCH",
-          headers: {
-            authorization: `Bearer ${token}`,
-            "content-type": "application/json",
-          },
-          body: JSON.stringify({ feedback: "a".repeat(2001) }),
-        },
+      const clearedDetail = await fetch(
+        `${baseUrl}/api/v1/inquiries/${created.id}`,
+        { headers: feedbackHeaders },
       );
-      assert.equal(invalidFeedbackResponse.status, 400);
+      assert.equal(clearedDetail.status, 200);
+      assert.equal((await clearedDetail.json()).data.feedback, null);
 
       const deleteResponse = await fetch(
         `${baseUrl}/api/v1/inquiries/${created.id}`,
@@ -223,6 +227,13 @@ describe(
         { headers: { authorization: `Bearer ${token}` } },
       );
       assert.equal(missingResponse.status, 404);
+
+      const missingFeedbackResponse = await updateFeedback("Seguimiento");
+      assert.equal(missingFeedbackResponse.status, 404);
+      assert.equal(
+        (await missingFeedbackResponse.json()).error.code,
+        "INQUIRY_NOT_FOUND",
+      );
     });
 
     it("rejects invalid store URLs and contact fields without persisting them", async () => {

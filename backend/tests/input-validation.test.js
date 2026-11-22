@@ -31,6 +31,7 @@ const account = {
   email: "ana@example.com",
   phone: "+54 (11) 4444-5555",
   password: "Segura123!",
+  inviteCode: "admin-invite-for-schema-tests",
 };
 const inquiry = {
   name: "Ana",
@@ -270,15 +271,18 @@ test("el feedback de una consulta se recorta y admite vaciarse", () => {
     updateInquiryFeedbackSchema.parse({ feedback: null }).feedback,
     null,
   );
+  const feedback = "🎮".repeat(2000);
   assert.equal(
-    updateInquiryFeedbackSchema.safeParse({ feedback: "a".repeat(2001) })
-      .success,
-    false,
+    updateInquiryFeedbackSchema.parse({ feedback }).feedback,
+    feedback,
   );
-  assert.equal(
-    updateInquiryFeedbackSchema.safeParse({ feedback: 123 }).success,
-    false,
-  );
+  for (const invalid of ["🎮".repeat(2001), "texto\0inválido", "\uD800", 123]) {
+    assert.equal(
+      updateInquiryFeedbackSchema.safeParse({ feedback: invalid }).success,
+      false,
+    );
+  }
+  assert.equal(updateInquiryFeedbackSchema.safeParse({}).success, false);
 });
 
 test("identificadores fuera de integer se rechazan antes de consultar PostgreSQL", () => {

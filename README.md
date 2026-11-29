@@ -65,7 +65,7 @@ Con cualquiera de las dos opciones se obtienen las carpetas `Aplicaciones-Intera
 ### Requisitos
 
 - Git, solo si se clonan los repositorios.
-- Node.js 24 (versión de referencia 24.20.0, fijada en `.node-version`) y npm. Con `fnm` o `nvm` alcanza con ejecutar `fnm use` o `nvm use` en la carpeta del proyecto.
+- Node.js 24 o posterior (versión de referencia 24.20.0, fijada en `.node-version`) y npm. Con `fnm` o `nvm` alcanza con ejecutar `fnm use` o `nvm use` en la carpeta del proyecto.
 - PostgreSQL 17.
 - Postman, opcional, para probar la API manualmente.
 

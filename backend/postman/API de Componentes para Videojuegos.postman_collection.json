@@ -7,7 +7,7 @@
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000" },
     { "key": "token", "value": "" },
-    { "key": "inviteCode", "value": "" },
+    { "key": "inviteCode", "value": "pixel-forge-demo-2026" },
     { "key": "categoryId", "value": "" },
     { "key": "productId", "value": "" },
     { "key": "inquiryId", "value": "" },

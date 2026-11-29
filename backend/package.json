@@ -9,7 +9,9 @@
     "db:check": "node --env-file-if-exists=.env src/db/check.js",
     "db:migrate": "node --env-file-if-exists=.env src/db/migrate.js",
     "db:seed": "node --env-file-if-exists=.env src/db/seed.js",
+    "db:seed:catalog": "node --env-file-if-exists=.env src/db/seed.js --catalog-only",
     "db:setup": "npm run db:migrate && npm run db:seed",
+    "db:sql": "node src/db/create-database-sql.js",
     "test": "node --test",
     "test:integration": "node --test --test-concurrency=1 tests/*.integration.test.js",
     "test:watch": "node --test --watch"

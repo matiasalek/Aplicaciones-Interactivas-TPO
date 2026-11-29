@@ -2,15 +2,14 @@
 
 API REST para una plataforma promocional de componentes para videojuegos, desarrollada como Trabajo Práctico Obligatorio de Aplicaciones Interactivas.
 
-La [consigna del TPO](./TPO%20Segundo%20Cuatrimestre%202026.pdf) es la fuente de verdad. Este repositorio implementa únicamente el servidor; no incluye interfaz web, carrito, pagos ni envíos.
+La [consigna del TPO](./TPO%20Segundo%20Cuatrimestre%202026.pdf) se incluye en este repositorio. Aquí se encuentra el servidor; la interfaz web está en el repositorio del [frontend](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend).
 
-## Estado
+## Funcionalidades
 
-El alcance obligatorio del servidor está implementado:
 
 - API REST con Node.js y Express.
 - PostgreSQL mediante `pg`, sin ORM.
-- Migraciones SQL y carga inicial idempotente.
+- Migraciones SQL y carga inicial idempotente, con datos de demostración y administrador de prueba.
 - Registro, inicio y cierre de sesión.
 - Recuperación de contraseña y perfil del administrador.
 - Autenticación y autorización mediante JWT con sesiones revocables.
@@ -28,8 +27,6 @@ El alcance obligatorio del servidor está implementado:
 - Validaciones y respuestas de error JSON.
 - Pruebas automatizadas e integración real con PostgreSQL.
 
-No quedan funcionalidades obligatorias del backend pendientes de implementación dentro del alcance acordado para este TP. La interfaz web está implementada en el repositorio independiente [Frontend](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend).
-
 ## Tecnologías
 
 - JavaScript con módulos CommonJS.
@@ -42,63 +39,121 @@ No quedan funcionalidades obligatorias del backend pendientes de implementación
 - Tokens JWT para autenticación.
 - `node:test` para pruebas.
 
-## Inicio rápido con PostgreSQL local
+## Documentación de entrega
 
-Requisitos:
+La documentación funcional y técnica completa (descripción funcional, modelo de datos, diagrama de navegación y manual de instalación) está en el proyecto del frontend, en `output/pdf/Pixel-Forge-Componentes-TPO-2026.pdf`, con su versión en Markdown en `output/Pixel-Forge-Componentes-TPO-2026.md`. También puede consultarse en [GitHub](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend/blob/main/output/pdf/Pixel-Forge-Componentes-TPO-2026.pdf).
 
-- Node.js 24.20.0, preferentemente mediante `fnm`.
-- PostgreSQL 17 instalado mediante Homebrew.
-- Postman para las pruebas manuales.
+El script de creación de la base de datos es [`backend/database/create_database.sql`](backend/database/create_database.sql) y el modelo relacional ampliado está en [`backend/docs/BASE_DE_DATOS.md`](backend/docs/BASE_DE_DATOS.md).
 
-Instalar las herramientas en macOS, si todavía no están disponibles:
+## Inicio rápido
+
+La aplicación completa tiene dos proyectos: este backend (API en el puerto 3000) y el [frontend](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend) (sitio en el puerto 5173). Primero se levanta el backend.
+
+### Obtener el código
+
+El código se entrega en dos archivos comprimidos: `Aplicaciones-Interactivas-TPO.zip` (backend) y `Aplicaciones-Interactivas-TPO-Frontend.zip` (frontend). Descomprimir ambos en una misma carpeta; cada uno crea una carpeta con su nombre.
+
+Como alternativa, se pueden clonar los repositorios:
+
+```bash
+git clone https://github.com/matiasalek/Aplicaciones-Interactivas-TPO.git
+git clone https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend.git
+```
+
+Con cualquiera de las dos opciones se obtienen las carpetas `Aplicaciones-Interactivas-TPO` y `Aplicaciones-Interactivas-TPO-Frontend`, y los pasos siguientes son los mismos.
+
+### Requisitos
+
+- Git, solo si se clonan los repositorios.
+- Node.js 24 (versión de referencia 24.20.0, fijada en `.node-version`) y npm. Con `fnm` o `nvm` alcanza con ejecutar `fnm use` o `nvm use` en la carpeta del proyecto.
+- PostgreSQL 17.
+- Postman, opcional, para probar la API manualmente.
+
+### 1. Instalar PostgreSQL y crear la base
+
+**macOS (Homebrew)**
 
 ```bash
 brew install postgresql@17
-brew install --cask postman
-```
-
-Iniciar PostgreSQL:
-
-```bash
 brew services start postgresql@17
-```
-
-Crear la base la primera vez:
-
-```bash
 createdb gamer_store
 ```
 
-Desde la raíz del repositorio, seleccionar la versión de Node.js:
+La URL de conexión es `postgresql://localhost:5432/gamer_store`, sin usuario ni contraseña.
 
-```bash
-fnm install
-fnm use
+**Windows**
+
+Instalar PostgreSQL 17 con el instalador oficial de [postgresql.org/download/windows](https://www.postgresql.org/download/windows/). El instalador pide una contraseña para el usuario `postgres`: anotarla. Después crear la base desde pgAdmin (botón derecho en *Databases → Create → Database…*, nombre `gamer_store`) o desde la consola *SQL Shell (psql)*:
+
+```sql
+CREATE DATABASE gamer_store;
 ```
 
-Desde el directorio `backend/`:
+La URL de conexión es `postgresql://postgres:TU_CONTRASEÑA@localhost:5432/gamer_store`.
+
+**Linux (Debian/Ubuntu)**
 
 ```bash
+sudo apt install postgresql
+sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
+sudo -u postgres createdb gamer_store
+```
+
+La URL de conexión es `postgresql://postgres:postgres@localhost:5432/gamer_store`.
+
+### 2. Configurar e iniciar la API
+
+Desde la carpeta donde se descomprimieron o clonaron los proyectos:
+
+```bash
+cd Aplicaciones-Interactivas-TPO/backend
 npm ci
-cp .env.example .env
+cp .env.example .env        # en Windows: copy .env.example .env
+```
+
+Abrir `backend/.env` y ajustar `DATABASE_URL` con la URL del paso anterior. El resto de los valores del ejemplo sirven para la demostración local. Luego:
+
+```bash
 npm run db:setup
 npm run dev
 ```
 
-La API queda disponible en `http://localhost:3000`. Comprobarla con:
+`db:setup` crea las tablas (diez migraciones) y carga los datos de demostración. Debe terminar mostrando `Seed complete` y `Demo data ready`. La API queda en `http://localhost:3000`; para comprobarla, abrir en el navegador:
+
+- `http://localhost:3000/api/v1/health` → `{"status":"ok"}`
+- `http://localhost:3000/api/v1/health/ready` → `{"status":"ready","database":"connected"}`
+
+Dejar esta terminal abierta y seguir con el README del frontend para levantar el sitio.
+
+### 3. Datos de demostración y acceso
+
+La carga inicial deja el sistema listo para probar todas las funcionalidades:
+
+| Dato | Contenido |
+| --- | --- |
+| Administrador | **`admin@pixelforge.com`** / **`PixelForge2026!`** |
+| Catálogo | 6 categorías y 20 productos con fotos, en los tres estados de disponibilidad. |
+| Comercio | Nombre, descripción, dirección, teléfono, redes sociales y horarios. |
+| Destacados | 3 productos destacados manualmente y 2 por oferta. |
+| Promociones y novedades | 2 promociones publicadas con precio de oferta, 1 novedad publicada y 1 borrador. |
+| Consultas | 4 consultas: 2 pendientes, 1 leída y 1 respondida, con feedback interno. |
+| Registro de administradores | Código de invitación `pixel-forge-demo-2026`, definido en `ADMIN_INVITE_CODE`. |
+
+La carga es idempotente: repetir `npm run db:seed` solo completa lo que falta. No duplica registros ni pisa cambios hechos desde el panel. Las consultas, publicaciones y destacados de ejemplo solo se cargan cuando sus tablas están vacías.
+
+### Alternativa: crear la base con el script SQL
+
+En lugar de `npm run db:setup`, se puede ejecutar el script único de entrega sobre la base vacía. Crea el mismo esquema y los mismos datos. Desde la carpeta `Aplicaciones-Interactivas-TPO`:
 
 ```bash
-curl http://localhost:3000/api/v1/health
-curl http://localhost:3000/api/v1/health/ready
+psql -v ON_ERROR_STOP=1 -d "postgresql://localhost:5432/gamer_store" -f backend/database/create_database.sql
 ```
 
-Para detener PostgreSQL:
+En pgAdmin: abrir *Query Tool* sobre `gamer_store`, cargar el archivo y ejecutarlo completo. El script no usa comandos propios de `psql` y corre dentro de una transacción. Después, `npm run db:migrate` reconoce las diez migraciones como aplicadas.
 
-```bash
-brew services stop postgresql@17
-```
+### Detener los servicios
 
-Detener el servicio no elimina la base ni sus datos. Docker no es necesario para ejecutar el proyecto.
+`Ctrl+C` detiene la API. En macOS, `brew services stop postgresql@17` detiene PostgreSQL sin borrar la base ni sus datos.
 
 ## Variables de entorno
 
@@ -112,13 +167,13 @@ Detener el servicio no elimina la base ni sus datos. Docker no es necesario para
 | `DATABASE_POOL_MAX` | Máximo de conexiones | `10` |
 | `JWT_SECRET` | Firma de tokens; mínimo 32 caracteres | Cambiar antes de producción |
 | `JWT_EXPIRES_SECONDS` | Duración de sesión | `28800` |
-| `ADMIN_INVITE_CODE` | Código privado para registrar administradores | Vacío, registro deshabilitado |
+| `ADMIN_INVITE_CODE` | Código para registrar nuevos administradores; vacío deshabilita el registro | `pixel-forge-demo-2026` |
 | `PASSWORD_RESET_EXPIRES_MINUTES` | Duración del token de recuperación | `30` |
 | `BCRYPT_ROUNDS` | Costo del resumen criptográfico de contraseña | `10` |
 
 En producción, `JWT_SECRET` es obligatorio. El archivo `.env` está excluido de Git.
 
-Para habilitar el registro, configurá `ADMIN_INVITE_CODE` en `backend/.env` y reiniciá la API. Podés generar un código aleatorio con `node -e "console.log(require('node:crypto').randomBytes(16).toString('base64url'))"`. Las cuentas existentes pueden iniciar sesión aunque el registro esté deshabilitado.
+El `.env.example` incluye el código de demostración `pixel-forge-demo-2026`. Si se deja vacío, el registro de administradores queda deshabilitado; las cuentas ya creadas pueden seguir iniciando sesión.
 
 ### CORS y proxy local
 
@@ -159,7 +214,7 @@ Authorization: Bearer <token>
 | `GET` | `/api/v1/profile` | Administrador | Obtiene el perfil. |
 | `PATCH` | `/api/v1/profile` | Administrador | Modifica nombre, apellido, correo o teléfono. |
 
-En desarrollo y pruebas, `forgot-password` devuelve `resetToken` para poder probar el flujo completo con Postman, sin enviar un correo real. Esta es la modalidad acordada para el TP y no queda pendiente integrar un proveedor de correo. En producción el token no se expone en la respuesta.
+El sistema no envía correos. En desarrollo y pruebas, `forgot-password` devuelve `resetToken` para completar el flujo desde el frontend o Postman. En producción el token no se expone en la respuesta.
 
 ### Información institucional
 
@@ -231,11 +286,9 @@ Content-Type: application/json
 
 `GET /api/v1/products?isFeatured=true` incluye los productos activos marcados manualmente y los que tienen una oferta publicada. El campo público `isFeatured` refleja esa misma regla. Inicio pide `sort=offers_first` para priorizar las ofertas por fecha de actualización y completar los espacios restantes con los destacados manuales más recientes. Al retirar la oferta, se aplica la selección manual. Las rutas públicas solo muestran productos activos.
 
-Para actualizar una instalación existente, detener la API, ejecutar `npm run db:migrate` desde `backend/` y reiniciarla. La migración `006_add_featured_products.sql` agrega el campo sin borrar datos; los productos existentes quedan sin destacar. La carga inicial mantiene las selecciones administradas al ejecutarse nuevamente.
-
 ### Galerías de imágenes
 
-Listados y detalles incluyen `imageUrls`, un arreglo ordenado de una a diez URLs, y mantienen `imageUrl` como primera imagen por compatibilidad. Para crear o reemplazar una galería se envía `imageUrls`; la primera entrada es la principal:
+Listados y detalles incluyen `imageUrls`, un arreglo ordenado de una a diez URLs, e `imageUrl` con la imagen principal. Para crear o reemplazar una galería se envía `imageUrls`; la primera entrada es la principal:
 
 ```http
 PATCH /api/v1/admin/products/:id
@@ -252,15 +305,13 @@ Content-Type: application/json
 
 Cada referencia debe ser una URL HTTP/HTTPS completa o una ruta WebP propia del catálogo. Se admiten hasta 2000 caracteres. Se recortan espacios exteriores y se rechazan referencias repetidas tras normalizarlas, galerías vacías o con más de diez imágenes y solicitudes que mezclen `imageUrl` e `imageUrls`. El orden del arreglo define el orden de la galería. Quitar entradas elimina sus referencias del producto.
 
-El contrato anterior sigue funcionando: crear con `imageUrl` genera una galería de una imagen; editar con `imageUrl` reemplaza solamente la principal y conserva las secundarias, sin duplicar la nueva principal si ya estaba entre ellas. Editar otros campos conserva toda la galería. Las escrituras del producto y sus imágenes son transaccionales; se bloquea la fila al editar para impedir colecciones mezcladas ante solicitudes simultáneas.
+También se acepta `imageUrl`: al crear genera una galería de una imagen y al editar reemplaza solamente la principal. Editar otros campos conserva toda la galería. Las escrituras del producto y sus imágenes son transaccionales; se bloquea la fila al editar para impedir colecciones mezcladas ante solicitudes simultáneas.
 
-La migración `007_create_product_images.sql` copia la imagen anterior de cada producto a la posición inicial sin modificar sus otros datos. Detener la API, ejecutar `npm run db:migrate` y reiniciarla. No recrear la base. El seed crea una imagen para los productos nuevos y respeta galerías administradas al repetirse. Eliminar un producto elimina sus imágenes en cascada.
+Eliminar un producto elimina sus imágenes en cascada.
 
 La galería acepta direcciones HTTP/HTTPS y rutas propias bajo `/api/v1/media/products/` con nombre de archivo WebP. Las fotos de la carga inicial se sirven desde `backend/public/catalog-media/`. El [archivo de créditos](backend/public/catalog-media/credits.json) indica las fuentes, autores, licencias y adaptaciones.
 
-La migración `009_add_catalog_photos.sql` reemplaza las imágenes de ejemplo intactas y actualiza algunos nombres para que coincidan con su foto. Conserva galerías editadas. Un cambio de modelo se aplica a ejemplos con descripción original y sin promociones vinculadas. La migración preserva los identificadores, precios, estados y categorías.
-
-La API guarda referencias de imagen. Los archivos del catálogo se incluyen con el proyecto. La verificación de galerías está en [backend/docs/VERIFICACION_GALERIAS.md](backend/docs/VERIFICACION_GALERIAS.md).
+La API guarda referencias de imagen; no se suben archivos al servidor.
 
 ### Promociones y novedades
 
@@ -278,8 +329,6 @@ El cuerpo de alta y edición incluye `type` (`promotion` o `news`), `title` (has
 
 La API de productos devuelve `price` como precio habitual, `promotionPrice` como el importe de oferta o `null` y `effectivePrice` como precio vigente. Para reducir el precio habitual hasta el importe de una oferta publicada o por debajo, primero hay que editar la oferta o volverla a borrador. Una promoción vinculada desaparece de Inicio mientras el producto esté inactivo. Eliminar un producto también elimina sus promociones vinculadas.
 
-Aplicá `npm run db:migrate` para incorporar la migración `008_create_announcements.sql` a una instalación existente.
-
 ### Consultas
 
 | Método | Ruta | Acceso | Descripción |
@@ -293,32 +342,33 @@ Aplicá `npm run db:migrate` para incorporar la migración `008_create_announcem
 
 El listado acepta `status`, `page` y `limit`. Los estados son `pending`, `read` y `answered`. El feedback es un comentario interno de hasta 2000 caracteres que los administradores pueden consultar, editar o borrar. La API recorta los espacios exteriores y guarda `null` cuando recibe `{"feedback": null}` o un texto vacío.
 
-En una instalación existente, ejecutá `npm run db:migrate` antes de iniciar la API actualizada para incorporar la migración `010_add_inquiry_feedback.sql`.
-
 ## Validaciones
 
 El contrato detallado está en [backend/docs/VALIDACIONES.md](backend/docs/VALIDACIONES.md). La API valida todos los formularios independientemente del frontend. Precio y categoría deben ser números JSON; se rechazan nulos, booleanos y cadenas. El precio admite hasta dos decimales sin redondeo de entradas inválidas. Los identificadores respetan el rango integer de PostgreSQL.
 
 Imágenes y redes requieren URLs completas HTTP/HTTPS de hasta 2000 caracteres. Los correos se validan después de quitar espacios exteriores y se normalizan a minúsculas. Los teléfonos requieren al menos cinco dígitos, hasta 50 caracteres y permiten separadores habituales y `+` al inicio, sin imponer un país.
 
-Registro y restablecimiento rechazan contraseñas que excedan 72 bytes UTF-8 además del rango de 8 a 72 caracteres, evitando truncamiento. La validación del inicio de sesión conserva la compatibilidad con credenciales existentes.
+Registro y restablecimiento rechazan contraseñas que excedan 72 bytes UTF-8 además del rango de 8 a 72 caracteres, porque bcrypt ignora los bytes posteriores.
 
 ## Base de datos
 
-Preparar esquema y datos:
+Preparar esquema y datos de demostración:
 
 ```bash
 npm run db:setup
 ```
 
-Los comandos también pueden ejecutarse por separado:
+Los pasos también pueden ejecutarse por separado:
 
 ```bash
-npm run db:migrate
-npm run db:seed
+npm run db:migrate        # aplica las migraciones pendientes
+npm run db:seed           # catálogo inicial y datos de demostración
+npm run db:seed:catalog   # solo categorías y productos, sin datos de demostración
 ```
 
-Las migraciones se encuentran en `backend/src/db/migrations/`. La carga inicial puede ejecutarse varias veces sin duplicar categorías ni productos.
+Las migraciones se encuentran en `backend/src/db/migrations/` y los datos iniciales en `backend/src/db/seed-products.js` y `backend/src/db/demo-data.js`. La carga puede ejecutarse varias veces sin duplicar registros.
+
+`backend/database/create_database.sql` es el script único de entrega: incluye las diez migraciones, el catálogo y los datos de demostración. Se genera a partir de esos mismos archivos con `npm run db:sql`.
 
 El modelo completo y las consultas de inspección están en [backend/docs/BASE_DE_DATOS.md](backend/docs/BASE_DE_DATOS.md).
 
@@ -350,8 +400,6 @@ NODE_ENV=test \
 npm run test:integration
 ```
 
-Los resultados y las comprobaciones de actualización del extra de productos destacados están en [backend/docs/VERIFICACION_DESTACADOS.md](backend/docs/VERIFICACION_DESTACADOS.md).
-
 ## Comandos disponibles
 
 | Comando | Descripción |
@@ -360,15 +408,17 @@ Los resultados y las comprobaciones de actualización del extra de productos des
 | `npm run dev` | Inicia con reinicio automático. |
 | `npm run db:check` | Comprueba PostgreSQL. |
 | `npm run db:migrate` | Aplica migraciones pendientes. |
-| `npm run db:seed` | Carga seis categorías y 20 productos. |
-| `npm run db:setup` | Ejecuta las migraciones y la carga inicial. |
+| `npm run db:seed` | Carga el catálogo (seis categorías y 20 productos) y los datos de demostración. |
+| `npm run db:seed:catalog` | Carga solo el catálogo; se usa para las pruebas de navegador del frontend. |
+| `npm run db:setup` | Ejecuta las migraciones y la carga completa. |
+| `npm run db:sql` | Regenera `database/create_database.sql`. |
 | `npm test` | Ejecuta pruebas rápidas. |
 | `npm run test:integration` | Ejecuta pruebas reales contra PostgreSQL. |
 | `npm run test:watch` | Ejecuta pruebas en modo observación. |
 
-## Decisiones de alcance
+## Alcance
 
-- Una publicación guarda de una a diez URLs de imágenes ordenadas; la primera es la principal. Se mantiene el campo anterior `imageUrl` por compatibilidad. No se suben archivos.
-- El envío real de correos queda fuera del alcance acordado para este TP. La recuperación de contraseña está implementada y se prueba con el token devuelto en desarrollo y pruebas.
+- Una publicación guarda de una a diez URLs de imágenes ordenadas; la primera es la principal. No se suben archivos.
+- El sistema no envía correos. La recuperación de contraseña se completa con el token que devuelve la API en desarrollo y pruebas.
 - La interfaz web se mantiene en un repositorio independiente; este repositorio contiene el servidor.
 - No se implementaron carrito, pagos ni envíos porque no forman parte de la consigna.

@@ -2,18 +2,19 @@
 
 ## Preparación
 
-1. Iniciar PostgreSQL y preparar la base:
+1. Preparar la base y levantar la API siguiendo el [inicio rápido del README](../../README.md#inicio-rápido). En macOS con Homebrew:
 
    ```bash
    brew services start postgresql@17
    createdb gamer_store # solamente la primera vez
    cd backend
    npm ci
-   cp -n .env.example .env
-   # Configurar ADMIN_INVITE_CODE en .env para habilitar el registro.
+   cp .env.example .env
    npm run db:setup
    npm run dev
    ```
+
+   El `.env.example` ya trae el código de invitación de demostración (`ADMIN_INVITE_CODE=pixel-forge-demo-2026`).
 
 2. Importar `postman/API de Componentes para Videojuegos.postman_collection.json` en Postman.
 3. Confirmar que la variable de colección `baseUrl` tenga el valor `http://localhost:3000`.
@@ -30,7 +31,8 @@ No ejecutar toda la colección automáticamente en el primer recorrido: las soli
 
 ### 2. Administrador
 
-- Configurar la variable local `inviteCode` de Postman con el `ADMIN_INVITE_CODE` del backend. Ejecutar `Autenticación / Registrar administrador` para registrar la cuenta y guardar el token JWT.
+- La variable de colección `inviteCode` ya tiene el código de demostración `pixel-forge-demo-2026`. Si se cambió `ADMIN_INVITE_CODE` en el backend, usar el mismo valor. Ejecutar `Autenticación / Registrar administrador` para registrar la cuenta de Postman y guardar el token JWT.
+- El recorrido usa su propia cuenta (`postman.administrador@example.com`) porque más adelante cambia la contraseña. La cuenta de demostración `admin@pixelforge.com` / `PixelForge2026!` sigue disponible para el frontend.
 - Ejecutar `Autenticación / Consultar perfil`.
 - Ejecutar `Autenticación / Modificar perfil` y comprobar el nuevo teléfono.
 - Volver a registrar el mismo correo debe responder `409 EMAIL_CONFLICT`.
@@ -103,11 +105,11 @@ SELECT id, name, is_active, is_featured FROM products ORDER BY id;
 
 ### 5.2. Galerías de imágenes
 
-- `Crear producto` envía ahora dos URLs en `imageUrls`. Comprobar la colección ordenada y que `imageUrl` coincide con la primera.
+- `Crear producto` envía dos URLs en `imageUrls`. Comprobar la colección ordenada y que `imageUrl` coincide con la primera.
 - Ejecutar `Actualizar galería de imágenes`: cambia la principal y agrega otra imagen. Verificar el orden en detalle público y administrativo y en `product_images`.
 - Quitar una entrada del arreglo y repetir PATCH: debe desaparecer solamente esa referencia. Enviar una sola URL es válido.
 - Probar `imageUrls: []`, más de diez entradas, FTP y URLs repetidas: deben devolver `400 VALIDATION_ERROR` y conservar el producto y su galería anteriores.
-- Probar PATCH solamente de precio o visibilidad: debe conservar las imágenes. Probar el campo anterior `imageUrl`: debe cambiar la principal sin perder secundarias. No mezclar ambos campos en una solicitud.
+- Probar PATCH solamente de precio o visibilidad: debe conservar las imágenes. Probar el campo `imageUrl`: debe cambiar la principal sin perder secundarias. No mezclar ambos campos en una solicitud.
 - Eliminar el producto y comprobar que sus filas en `product_images` desaparezcan.
 
 ```sql
@@ -134,7 +136,7 @@ WHERE id = <inquiryId>;
 
 ### 7. Recuperación de contraseña
 
-Para este TP no se integra un proveedor de correo real. Ejecutar este flujo en desarrollo o pruebas: la API devuelve `resetToken` en esos entornos y Postman lo guarda automáticamente. En producción la respuesta no incluye ese token.
+El sistema no envía correos. Ejecutar este flujo en desarrollo o pruebas: la API devuelve `resetToken` en esos entornos y Postman lo guarda automáticamente. En producción la respuesta no incluye ese token.
 
 - Ejecutar `Autenticación / Solicitar recuperación de contraseña`. En desarrollo guarda `resetToken`.
 - Ejecutar `Autenticación / Restablecer contraseña`.
@@ -178,7 +180,7 @@ ORDER BY created_at DESC;
 | Duplicado o categoría en uso | `409` |
 
 
-## Regresión de validaciones
+## Casos de validación
 
 - En alta y edición de productos, enviar precio `null`, `true`, `"1.23"`, `1.001` y `1.000000001`: debe responder `400 VALIDATION_ERROR`, sin crear ni modificar registros. Probar precios numéricos `0`, `0.29` y `123.45`: deben guardarse exactamente.
 - Probar categoría booleana y `2147483648`, y el mismo identificador en rutas de productos/categorías/consultas: debe devolver `400`, no un fallo de PostgreSQL.

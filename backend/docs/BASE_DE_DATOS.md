@@ -98,9 +98,9 @@ erDiagram
 
 `product_images` guarda una URL y una posición por fila. La clave compuesta `(product_id, position)` impide posiciones repetidas y permite leerlas en orden. Las posiciones se limitan a 0–9 y cada URL debe ser no vacía y tener hasta 2000 caracteres. La referencia al producto tiene `ON DELETE CASCADE`.
 
-La API exige de una a diez URLs completas HTTP/HTTPS sin duplicados. `products.image_url` conserva la principal por compatibilidad y se actualiza junto con la galería dentro de una transacción. Las ediciones bloquean la fila del producto con `FOR UPDATE`; un fallo al guardar una imagen revierte también los demás cambios. Eliminar imágenes y ordenar se realiza enviando el arreglo final completo.
+La API exige de una a diez URLs completas HTTP/HTTPS sin duplicados. `products.image_url` guarda la imagen principal y se actualiza junto con la galería dentro de una transacción. Las ediciones bloquean la fila del producto con `FOR UPDATE`; un fallo al guardar una imagen revierte también los demás cambios. Eliminar imágenes y ordenar se realiza enviando el arreglo final completo.
 
-La migración 007 copia todas las imágenes anteriores a la posición 0 sin modificar los productos, incluidos los inactivos y destacados. El seed solamente incorpora la imagen inicial cuando el producto todavía no tiene galería; no reemplaza selecciones del administrador. La lectura de colecciones usa una subconsulta agregada para no duplicar productos en los listados.
+La lectura de colecciones usa una subconsulta agregada para no duplicar productos en los listados.
 
 ## Promociones y novedades
 
@@ -140,15 +140,26 @@ Las migraciones se ejecutan en orden y se registran en `schema_migrations`:
 
 El ejecutor usa un bloqueo asesor de PostgreSQL para evitar ejecuciones concurrentes.
 
-Para la entrega también se incluye `database/create_database.sql`, que incorpora las diez migraciones. Se ejecuta sobre una base vacía:
+## Script de creación y datos iniciales
+
+Para la entrega se incluye `database/create_database.sql`, un script único que no depende de comandos propios de `psql`. Dentro de una transacción crea el esquema completo con las diez migraciones, las registra en `schema_migrations` y carga:
+
+- El catálogo inicial: 6 categorías y 20 productos con su imagen principal.
+- Los datos de demostración: el administrador `admin@pixelforge.com` (contraseña `PixelForge2026!`, guardada con bcrypt), la información del comercio, tres destacados manuales, dos promociones publicadas, una novedad publicada, un borrador y cuatro consultas en los tres estados.
+
+Se ejecuta sobre una base vacía, desde `backend/`:
 
 ```bash
-psql "$DATABASE_URL" -f database/create_database.sql
+psql -v ON_ERROR_STOP=1 -d "$DATABASE_URL" -f database/create_database.sql
 ```
+
+También puede abrirse y ejecutarse completo en la herramienta de consultas de pgAdmin. El resultado es equivalente a `npm run db:setup`: mismo esquema y mismos datos.
+
+El script se genera con `npm run db:sql` a partir de las migraciones, `src/db/seed-products.js` y `src/db/demo-data.js`, con las mismas sentencias que ejecuta `npm run db:seed`.
 
 ## Inspección manual
 
-Con PostgreSQL iniciado mediante Homebrew:
+Con PostgreSQL iniciado, conectarse con la misma URL de `DATABASE_URL`:
 
 ```bash
 psql -d gamer_store

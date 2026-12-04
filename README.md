@@ -2,10 +2,9 @@
 
 API REST para una plataforma promocional de componentes para videojuegos, desarrollada como Trabajo Práctico Obligatorio de Aplicaciones Interactivas.
 
-La [consigna del TPO](./TPO%20Segundo%20Cuatrimestre%202026.pdf) se incluye en este repositorio. Aquí se encuentra el servidor; la interfaz web está en el repositorio del [frontend](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend).
+La [consigna del TPO](./TPO%20Segundo%20Cuatrimestre%202026.pdf) se incluye en este proyecto, que contiene el servidor. La interfaz web está en el proyecto del frontend (`Aplicaciones-Interactivas-TPO-Frontend`).
 
 ## Funcionalidades
-
 
 - API REST con Node.js y Express.
 - PostgreSQL mediante `pg`, sin ORM.
@@ -30,7 +29,7 @@ La [consigna del TPO](./TPO%20Segundo%20Cuatrimestre%202026.pdf) se incluye en e
 ## Tecnologías
 
 - JavaScript con módulos CommonJS.
-- Node.js 24.20.0 y npm 11.
+- Node.js 24 o posterior (desarrollado con 24.20.0) y npm.
 - Express 5.2.1.
 - PostgreSQL 17.
 - `pg` sin ORM.
@@ -47,7 +46,14 @@ El script de creación de la base de datos es [`backend/database/create_database
 
 ## Inicio rápido
 
-La aplicación completa tiene dos proyectos: este backend (API en el puerto 3000) y el [frontend](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend) (sitio en el puerto 5173). Primero se levanta el backend.
+La aplicación completa tiene dos proyectos: este backend (API en el puerto 3000) y el frontend (sitio en el puerto 5173). Primero se levanta el backend y después el frontend, cada uno en su propia terminal.
+
+### Requisitos
+
+- **Node.js 24 o posterior**, con npm. Se desarrolló con la versión 24.20.0, indicada en `.node-version`. En Windows y macOS se instala con el instalador LTS de [nodejs.org](https://nodejs.org/). Para comprobarlo, ejecutar `node -v` en una terminal nueva.
+- **PostgreSQL 17**. El proyecto se desarrolló y probó con la versión 17. Solo usa SQL estándar y funciones disponibles en versiones anteriores, por lo que también debería funcionar con PostgreSQL 16.
+- **Git**, solo si se clonan los repositorios.
+- **Postman**, opcional, para probar la API manualmente.
 
 ### Obtener el código
 
@@ -62,34 +68,26 @@ git clone https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend.g
 
 Con cualquiera de las dos opciones se obtienen las carpetas `Aplicaciones-Interactivas-TPO` y `Aplicaciones-Interactivas-TPO-Frontend`, y los pasos siguientes son los mismos.
 
-### Requisitos
-
-- Git, solo si se clonan los repositorios.
-- Node.js 24 o posterior (versión de referencia 24.20.0, fijada en `.node-version`) y npm. Con `fnm` o `nvm` alcanza con ejecutar `fnm use` o `nvm use` en la carpeta del proyecto.
-- PostgreSQL 17.
-- Postman, opcional, para probar la API manualmente.
-
 ### 1. Instalar PostgreSQL y crear la base
+
+**Windows**
+
+1. Descargar el instalador de PostgreSQL 17 desde [postgresql.org/download/windows](https://www.postgresql.org/download/windows/) y ejecutarlo.
+2. Dejar los componentes que vienen marcados, que incluyen pgAdmin 4. Cuando lo pida, definir una contraseña para el usuario `postgres` y anotarla. Dejar el puerto `5432`. Al final se puede cerrar Stack Builder sin instalar nada.
+3. Abrir **pgAdmin 4**, desplegar *Servers → PostgreSQL 17* e ingresar la contraseña. Hacer clic derecho en *Databases → Create → Database…*, escribir `gamer_store` en *Database* y guardar.
+
+La URL de conexión es `postgresql://postgres:CONTRASEÑA@localhost:5432/gamer_store`, reemplazando `CONTRASEÑA` por la clave del paso 2. Si la clave contiene caracteres especiales como `@`, `:`, `/`, `#`, `?`, `%` o espacios, hay que escribirlos codificados en la URL (por ejemplo, `@` se escribe `%40`). Lo más simple es usar una clave de letras y números.
 
 **macOS (Homebrew)**
 
 ```bash
 brew install postgresql@17
 brew services start postgresql@17
+export PATH="$(brew --prefix postgresql@17)/bin:$PATH"
 createdb gamer_store
 ```
 
-La URL de conexión es `postgresql://localhost:5432/gamer_store`, sin usuario ni contraseña.
-
-**Windows**
-
-Instalar PostgreSQL 17 con el instalador oficial de [postgresql.org/download/windows](https://www.postgresql.org/download/windows/). El instalador pide una contraseña para el usuario `postgres`: anotarla. Después crear la base desde pgAdmin (botón derecho en *Databases → Create → Database…*, nombre `gamer_store`) o desde la consola *SQL Shell (psql)*:
-
-```sql
-CREATE DATABASE gamer_store;
-```
-
-La URL de conexión es `postgresql://postgres:TU_CONTRASEÑA@localhost:5432/gamer_store`.
+Homebrew no agrega los comandos de PostgreSQL 17 al `PATH`; la tercera línea los habilita en esa terminal. La URL de conexión es `postgresql://localhost:5432/gamer_store`, sin usuario ni contraseña.
 
 **Linux (Debian/Ubuntu)**
 
@@ -99,31 +97,40 @@ sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
 sudo -u postgres createdb gamer_store
 ```
 
-La URL de conexión es `postgresql://postgres:postgres@localhost:5432/gamer_store`.
+`apt` instala la versión de PostgreSQL de la distribución (por ejemplo, la 16 en Ubuntu 24.04), que también debería funcionar. La URL de conexión es `postgresql://postgres:postgres@localhost:5432/gamer_store`.
 
 ### 2. Configurar e iniciar la API
 
-Desde la carpeta donde se descomprimieron o clonaron los proyectos:
+En Windows, usar el **Símbolo del sistema** (cmd). Desde la carpeta donde se descomprimieron o clonaron los proyectos:
+
+```bat
+cd Aplicaciones-Interactivas-TPO\backend
+npm ci
+copy .env.example .env
+notepad .env
+```
+
+En macOS o Linux:
 
 ```bash
 cd Aplicaciones-Interactivas-TPO/backend
 npm ci
-cp .env.example .env        # en Windows: copy .env.example .env
+cp .env.example .env
 ```
 
-Abrir `backend/.env` y ajustar `DATABASE_URL` con la URL del paso anterior. El resto de los valores del ejemplo sirven para la demostración local. Luego:
+En el archivo `.env`, reemplazar el valor de `DATABASE_URL` por la URL del paso 1 y guardar. El resto de los valores sirven tal como están. Luego, en la misma terminal:
 
 ```bash
 npm run db:setup
 npm run dev
 ```
 
-`db:setup` crea las tablas (diez migraciones) y carga los datos de demostración. Debe terminar mostrando `Seed complete` y `Demo data ready`. La API queda en `http://localhost:3000`; para comprobarla, abrir en el navegador:
+`db:setup` crea las tablas (diez migraciones) y carga los datos de demostración. Debe terminar con los mensajes `Seed complete` y `Demo data ready`. `npm run dev` deja la API funcionando en `http://localhost:3000` mientras la terminal siga abierta. Para comprobarla, abrir en el navegador:
 
 - `http://localhost:3000/api/v1/health` → `{"status":"ok"}`
 - `http://localhost:3000/api/v1/health/ready` → `{"status":"ready","database":"connected"}`
 
-Dejar esta terminal abierta y seguir con el README del frontend para levantar el sitio.
+Dejar esta terminal abierta y seguir con el README del frontend (`Aplicaciones-Interactivas-TPO-Frontend/README.md`) en una terminal nueva.
 
 ### 3. Datos de demostración y acceso
 
@@ -143,17 +150,32 @@ La carga es idempotente: repetir `npm run db:seed` solo completa lo que falta. N
 
 ### Alternativa: crear la base con el script SQL
 
-En lugar de `npm run db:setup`, se puede ejecutar el script único de entrega sobre la base vacía. Crea el mismo esquema y los mismos datos. Desde la carpeta `Aplicaciones-Interactivas-TPO`:
+En lugar de `npm run db:setup`, se puede ejecutar el script único `backend/database/create_database.sql` sobre la base vacía. Crea el mismo esquema y los mismos datos. Corre dentro de una transacción: si algo falla, no se guarda nada.
 
-```bash
-psql -v ON_ERROR_STOP=1 -d "postgresql://localhost:5432/gamer_store" -f backend/database/create_database.sql
-```
+- **pgAdmin (recomendado en Windows):** seleccionar la base `gamer_store`, abrir *Tools → Query Tool*, abrir el archivo con el botón *Open File* y ejecutarlo completo con *Execute* (F5).
+- **psql (macOS o Linux):** desde la carpeta `Aplicaciones-Interactivas-TPO`, usando la misma URL de `DATABASE_URL`:
 
-En pgAdmin: abrir *Query Tool* sobre `gamer_store`, cargar el archivo y ejecutarlo completo. El script no usa comandos propios de `psql` y corre dentro de una transacción. Después, `npm run db:migrate` reconoce las diez migraciones como aplicadas.
+  ```bash
+  psql -v ON_ERROR_STOP=1 -d "postgresql://localhost:5432/gamer_store" -f backend/database/create_database.sql
+  ```
+
+Después se sigue igual que en el paso 2: crear el `.env` y ejecutar `npm run dev`. Si más adelante se ejecuta `npm run db:migrate`, reconoce las diez migraciones como aplicadas.
+
+### Problemas frecuentes
+
+| Problema | Solución |
+| --- | --- |
+| `npm` o `node` no se reconocen como comando | Instalar Node.js y abrir una terminal nueva después de instalarlo. |
+| En PowerShell aparece que la ejecución de scripts está deshabilitada | Usar el Símbolo del sistema (cmd), o habilitarla para el usuario con `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. |
+| `password authentication failed for user "postgres"` | La contraseña de `DATABASE_URL` en `.env` no coincide con la definida al instalar PostgreSQL. |
+| `database "gamer_store" does not exist` | Falta crear la base (paso 1). |
+| `ECONNREFUSED` o `/api/v1/health/ready` responde 503 | PostgreSQL no está iniciado. En Windows, abrir *Servicios*, buscar `postgresql-x64-17` e iniciarlo. |
+| Aviso del Firewall de Windows al iniciar la API | Se puede permitir o cancelar: el sitio se conecta a la API dentro del mismo equipo. |
+| `EADDRINUSE` (puerto 3000 ocupado) | Cerrar el programa que usa el puerto o cambiar `PORT` en `.env`; en ese caso, ajustar también `API_TARGET` en el frontend. |
 
 ### Detener los servicios
 
-`Ctrl+C` detiene la API. En macOS, `brew services stop postgresql@17` detiene PostgreSQL sin borrar la base ni sus datos.
+`Ctrl+C` en la terminal detiene la API. PostgreSQL queda instalado como servicio y conserva la base y sus datos. En macOS, `brew services stop postgresql@17` lo detiene.
 
 ## Variables de entorno
 
@@ -162,10 +184,10 @@ En pgAdmin: abrir *Query Tool* sobre `gamer_store`, cargar el archivo y ejecutar
 | `NODE_ENV` | Entorno de ejecución | `development` |
 | `PORT` | Puerto HTTP | `3000` |
 | `CORS_ALLOWED_ORIGINS` | Orígenes HTTP(S) permitidos, separados por coma | `http://127.0.0.1:5173` |
-| `DATABASE_URL` | URL de PostgreSQL | `postgresql://localhost:5432/gamer_store` |
+| `DATABASE_URL` | URL de PostgreSQL | `postgresql://postgres:CONTRASEÑA@localhost:5432/gamer_store` (ver paso 1) |
 | `DATABASE_SSL` | Habilita TLS para PostgreSQL | `false` |
 | `DATABASE_POOL_MAX` | Máximo de conexiones | `10` |
-| `JWT_SECRET` | Firma de tokens; mínimo 32 caracteres | Cambiar antes de producción |
+| `JWT_SECRET` | Firma de tokens; mínimo 32 caracteres | Valor del ejemplo; cambiarlo en producción |
 | `JWT_EXPIRES_SECONDS` | Duración de sesión | `28800` |
 | `ADMIN_INVITE_CODE` | Código para registrar nuevos administradores; vacío deshabilita el registro | `pixel-forge-demo-2026` |
 | `PASSWORD_RESET_EXPIRES_MINUTES` | Duración del token de recuperación | `30` |
@@ -177,9 +199,9 @@ El `.env.example` incluye el código de demostración `pixel-forge-demo-2026`. S
 
 ### CORS y proxy local
 
-El frontend usa rutas relativas y el proxy de Vite las reenvía a Express. Para probar una conexión directa desde el navegador, agregá el origen exacto en `CORS_ALLOWED_ORIGINS` y reiniciá la API. Cada origen incluye protocolo, host y puerto cuando corresponde. Una lista vacía deja CORS deshabilitado.
+El frontend usa rutas relativas y el proxy de Vite las reenvía a Express, por lo que no necesita CORS. Para una conexión directa desde el navegador, el origen exacto debe figurar en `CORS_ALLOWED_ORIGINS` y la API debe reiniciarse. Cada origen incluye protocolo, host y puerto cuando corresponde. Una lista vacía deja CORS deshabilitado.
 
-Con el sitio abierto en `http://127.0.0.1:5173`, ejecutá en la consola:
+Para comprobarlo, con el sitio abierto en `http://127.0.0.1:5173`, ejecutar en la consola del navegador:
 
 ```js
 await fetch("http://127.0.0.1:3000/api/v1/health").then((r) => r.json());
@@ -360,11 +382,9 @@ npm run db:setup
 
 Los pasos también pueden ejecutarse por separado:
 
-```bash
-npm run db:migrate        # aplica las migraciones pendientes
-npm run db:seed           # catálogo inicial y datos de demostración
-npm run db:seed:catalog   # solo categorías y productos, sin datos de demostración
-```
+- `npm run db:migrate`: aplica las migraciones pendientes.
+- `npm run db:seed`: carga el catálogo inicial y los datos de demostración.
+- `npm run db:seed:catalog`: carga solo categorías y productos, sin datos de demostración.
 
 Las migraciones se encuentran en `backend/src/db/migrations/` y los datos iniciales en `backend/src/db/seed-products.js` y `backend/src/db/demo-data.js`. La carga puede ejecutarse varias veces sin duplicar registros.
 
@@ -390,7 +410,7 @@ Conjunto de pruebas rápidas, sin depender de PostgreSQL:
 npm test
 ```
 
-Las pruebas de integración eliminan datos de sus tablas. Usar exclusivamente una base de pruebas:
+Las pruebas de integración eliminan datos de sus tablas. Usar exclusivamente una base de pruebas. El ejemplo usa la sintaxis de macOS y Linux para las variables de entorno:
 
 ```bash
 createdb gamer_store_test
@@ -420,5 +440,5 @@ npm run test:integration
 
 - Una publicación guarda de una a diez URLs de imágenes ordenadas; la primera es la principal. No se suben archivos.
 - El sistema no envía correos. La recuperación de contraseña se completa con el token que devuelve la API en desarrollo y pruebas.
-- La interfaz web se mantiene en un repositorio independiente; este repositorio contiene el servidor.
+- La interfaz web es un proyecto independiente; este proyecto contiene el servidor.
 - No se implementaron carrito, pagos ni envíos porque no forman parte de la consigna.

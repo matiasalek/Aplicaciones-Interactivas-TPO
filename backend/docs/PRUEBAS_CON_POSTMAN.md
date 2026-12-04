@@ -2,23 +2,12 @@
 
 ## Preparación
 
-1. Preparar la base y levantar la API siguiendo el [inicio rápido del README](../../README.md#inicio-rápido). En macOS con Homebrew:
-
-   ```bash
-   brew services start postgresql@17
-   createdb gamer_store # solamente la primera vez
-   cd backend
-   npm ci
-   cp .env.example .env
-   npm run db:setup
-   npm run dev
-   ```
-
-   El `.env.example` ya trae el código de invitación de demostración (`ADMIN_INVITE_CODE=pixel-forge-demo-2026`).
-
+1. Preparar la base y levantar la API siguiendo el [inicio rápido del README](../../README.md#inicio-rápido): crear la base `gamer_store`, configurar `.env` y ejecutar `npm run db:setup` y `npm run dev` desde `backend/`. El `.env.example` ya trae el código de invitación de demostración (`ADMIN_INVITE_CODE=pixel-forge-demo-2026`).
 2. Importar `postman/API de Componentes para Videojuegos.postman_collection.json` en Postman.
 3. Confirmar que la variable de colección `baseUrl` tenga el valor `http://localhost:3000`.
 4. Ejecutar las solicitudes en el orden indicado. La colección guarda automáticamente `token`, `categoryId`, `productId`, `inquiryId` y `resetToken` cuando corresponde.
+
+Las consultas SQL de cada paso se pueden ejecutar en el *Query Tool* de pgAdmin sobre la base `gamer_store`.
 
 No ejecutar toda la colección automáticamente en el primer recorrido: las solicitudes de recuperación, cierre de sesión y eliminación invalidan datos que usan las demás. Probarlas manualmente siguiendo este flujo.
 

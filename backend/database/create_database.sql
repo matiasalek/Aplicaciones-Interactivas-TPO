@@ -8,11 +8,14 @@
 -- del comercio, destacados, promociones, novedades y consultas.
 --
 -- Ejecutarlo una sola vez sobre una base de datos PostgreSQL vacía:
---   psql -v ON_ERROR_STOP=1 -d gamer_store -f database/create_database.sql
--- También puede abrirse y ejecutarse completo en la herramienta de consultas
--- de pgAdmin. Todo ocurre en una transacción: si algo falla, no se guarda nada.
+-- - pgAdmin (Windows, macOS o Linux): abrir el Query Tool sobre la base
+--   gamer_store, abrir este archivo y ejecutarlo completo.
+-- - psql: psql -v ON_ERROR_STOP=1 -d "<DATABASE_URL>" -f database/create_database.sql
+-- Todo ocurre en una transacción: si algo falla, no se guarda nada.
 --
 -- Administrador de demostración: admin@pixelforge.com / PixelForge2026!
+
+SET client_encoding = 'UTF8';
 
 BEGIN;
 

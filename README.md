@@ -51,13 +51,15 @@ La aplicación completa tiene dos proyectos: este backend (API en el puerto 3000
 ### Requisitos
 
 - **Node.js 24 o posterior**, con npm. Se desarrolló con la versión 24.20.0, indicada en `.node-version`. En Windows y macOS se instala con el instalador LTS de [nodejs.org](https://nodejs.org/). Para comprobarlo, ejecutar `node -v` en una terminal nueva.
-- **PostgreSQL 17**. El proyecto se desarrolló y probó con la versión 17. Solo usa SQL estándar y funciones disponibles en versiones anteriores, por lo que también debería funcionar con PostgreSQL 16.
+- **PostgreSQL 17**. El proyecto se desarrolló con la versión 17; las pruebas automatizadas también pasan con las versiones 16, 18 y 19.
 - **Git**, solo si se clonan los repositorios.
 - **Postman**, opcional, para probar la API manualmente.
 
 ### Obtener el código
 
 El código se entrega en dos archivos comprimidos: `Aplicaciones-Interactivas-TPO.zip` (backend) y `Aplicaciones-Interactivas-TPO-Frontend.zip` (frontend). Descomprimir ambos en una misma carpeta; cada uno crea una carpeta con su nombre.
+
+En Windows, hacer clic derecho en cada archivo y elegir *Extraer todo…*. Los comandos de los pasos siguientes se ejecutan desde la carpeta que contiene los dos proyectos; para abrir el Símbolo del sistema ahí, escribir `cmd` en la barra de direcciones del Explorador. Si alguna herramienta de descompresión deja una carpeta dentro de otra con el mismo nombre (`Aplicaciones-Interactivas-TPO\Aplicaciones-Interactivas-TPO`), usar la carpeta exterior.
 
 Como alternativa, se pueden clonar los repositorios:
 
@@ -76,7 +78,9 @@ Con cualquiera de las dos opciones se obtienen las carpetas `Aplicaciones-Intera
 2. Dejar los componentes que vienen marcados, que incluyen pgAdmin 4. Cuando lo pida, definir una contraseña para el usuario `postgres` y anotarla. Dejar el puerto `5432`. Al final se puede cerrar Stack Builder sin instalar nada.
 3. Abrir **pgAdmin 4**, desplegar *Servers → PostgreSQL 17* e ingresar la contraseña. Hacer clic derecho en *Databases → Create → Database…*, escribir `gamer_store` en *Database* y guardar.
 
-La URL de conexión es `postgresql://postgres:CONTRASEÑA@localhost:5432/gamer_store`, reemplazando `CONTRASEÑA` por la clave del paso 2. Si la clave contiene caracteres especiales como `@`, `:`, `/`, `#`, `?`, `%` o espacios, hay que escribirlos codificados en la URL (por ejemplo, `@` se escribe `%40`). Lo más simple es usar una clave de letras y números.
+Si se instala otra versión (por ejemplo, la 18 o la 19), donde estas instrucciones dicen 17 va el número de la versión instalada: el servidor en pgAdmin, el servicio `postgresql-x64-17` y la carpeta `C:\Program Files\PostgreSQL\17`.
+
+La URL de conexión es `postgresql://postgres:CONTRASEÑA@localhost:5432/gamer_store`, reemplazando `CONTRASEÑA` por la contraseña definida en el punto 2. Si la clave contiene caracteres especiales como `@`, `:`, `/`, `#`, `?`, `%` o espacios, hay que escribirlos codificados en la URL (por ejemplo, `@` se escribe `%40`). Lo más simple es usar una clave de letras y números.
 
 **macOS (Homebrew)**
 
@@ -97,7 +101,7 @@ sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
 sudo -u postgres createdb gamer_store
 ```
 
-`apt` instala la versión de PostgreSQL de la distribución (por ejemplo, la 16 en Ubuntu 24.04), que también debería funcionar. La URL de conexión es `postgresql://postgres:postgres@localhost:5432/gamer_store`.
+`apt` instala la versión de PostgreSQL de la distribución (por ejemplo, la 16 en Ubuntu 24.04), que también funciona. La URL de conexión es `postgresql://postgres:postgres@localhost:5432/gamer_store`.
 
 ### 2. Configurar e iniciar la API
 
@@ -166,12 +170,15 @@ Después se sigue igual que en el paso 2: crear el `.env` y ejecutar `npm run de
 | Problema | Solución |
 | --- | --- |
 | `npm` o `node` no se reconocen como comando | Instalar Node.js y abrir una terminal nueva después de instalarlo. |
-| En PowerShell aparece que la ejecución de scripts está deshabilitada | Usar el Símbolo del sistema (cmd), o habilitarla para el usuario con `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. |
-| `password authentication failed for user "postgres"` | La contraseña de `DATABASE_URL` en `.env` no coincide con la definida al instalar PostgreSQL. |
-| `database "gamer_store" does not exist` | Falta crear la base (paso 1). |
+| En PowerShell aparece que la ejecución de scripts está deshabilitada | Usar el Símbolo del sistema (cmd), escribir `npm.cmd` en lugar de `npm`, o habilitarla para el usuario con `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. |
+| `El sistema no puede encontrar la ruta especificada` al ejecutar `cd` | La terminal no está abierta en la carpeta que contiene los dos proyectos. Si quedó una carpeta dentro de otra con el mismo nombre, usar la exterior (ver «Obtener el código»). |
+| `password authentication failed for user "postgres"` o `la autentificación password falló para el usuario «postgres»` (código `28P01`) | La contraseña de `DATABASE_URL` en `.env` no coincide con la definida al instalar PostgreSQL. |
+| `database "gamer_store" does not exist` o `no existe la base de datos «gamer_store»` (código `3D000`) | Falta crear la base (paso 1). |
 | `ECONNREFUSED` o `/api/v1/health/ready` responde 503 | PostgreSQL no está iniciado. En Windows, abrir *Servicios*, buscar `postgresql-x64-17` e iniciarlo. |
-| Aviso del Firewall de Windows al iniciar la API | Se puede permitir o cancelar: el sitio se conecta a la API dentro del mismo equipo. |
+| Aviso del Firewall de Windows al iniciar la API o el frontend | Se puede permitir o cancelar: el sitio y la API se comunican dentro del mismo equipo. |
 | `EADDRINUSE` (puerto 3000 ocupado) | Cerrar el programa que usa el puerto o cambiar `PORT` en `.env`; en ese caso, ajustar también `API_TARGET` en el frontend. |
+
+En un Windows en español, PostgreSQL informa los errores en español y algunas letras acentuadas pueden verse como `�` (por ejemplo, `autentificaci�n`). El código entre paréntesis identifica el error.
 
 ### Detener los servicios
 
@@ -417,6 +424,16 @@ createdb gamer_store_test
 TEST_DATABASE_URL=postgresql://localhost:5432/gamer_store_test \
 DATABASE_URL=postgresql://localhost:5432/gamer_store_test \
 NODE_ENV=test \
+npm run test:integration
+```
+
+En Windows, desde el Símbolo del sistema (cmd). El instalador no agrega `createdb` al `PATH`, por eso se usa su ruta completa; pide la contraseña del usuario `postgres`. Reemplazar `CONTRASEÑA` como en el paso 1, y `17` en la ruta si se instaló otra versión:
+
+```bat
+"C:\Program Files\PostgreSQL\17\bin\createdb.exe" -U postgres gamer_store_test
+set "TEST_DATABASE_URL=postgresql://postgres:CONTRASEÑA@localhost:5432/gamer_store_test"
+set "DATABASE_URL=%TEST_DATABASE_URL%"
+set "NODE_ENV=test"
 npm run test:integration
 ```
 

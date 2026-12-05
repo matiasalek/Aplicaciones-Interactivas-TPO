@@ -10,6 +10,8 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error("PostgreSQL connection failed.", error.message);
+  // Si localhost resuelve a IPv6 e IPv4, Node informa un AggregateError sin
+  // mensaje: en ese caso se muestra su código (por ejemplo, ECONNREFUSED).
+  console.error("PostgreSQL connection failed.", error.message || error.code);
   process.exitCode = 1;
 });

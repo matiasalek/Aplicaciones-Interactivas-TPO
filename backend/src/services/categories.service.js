@@ -60,7 +60,9 @@ function createCategoriesService(repository) {
       try {
         removed = await repository.remove(id);
       } catch (error) {
-        if (error.code === "23503") {
+        // PostgreSQL 16 y 17 informan 23503 (foreign_key_violation); desde la
+        // versión 18, una clave ON DELETE RESTRICT informa 23001 (restrict_violation).
+        if (error.code === "23503" || error.code === "23001") {
           throw new AppError(
             409,
             "CATEGORY_IN_USE",
